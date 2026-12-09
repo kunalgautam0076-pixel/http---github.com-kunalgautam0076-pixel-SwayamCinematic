@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none" role="img" aria-label="Swayam Cinematic Videography">
+  <rect width="640" height="360" fill="#0F0F0F" rx="4" />
+  
+  <path d="M28 48 H195 M445 48 H612 V312 H460 M180 312 H28 V48" stroke="#FFFFFF" stroke-width="12" stroke-linecap="square" />
+  
+  <text x="320" y="60" text-anchor="middle" fill="#FFFFFF" font-family="&#39;Plus Jakarta Sans&#39;, Arial, sans-serif" font-weight="800" font-size="30" letter-spacing="4">8055378220</text>
+  
+  <text x="320" y="182" text-anchor="middle" fill="#FFFFFF" font-family="&#39;Plus Jakarta Sans&#39;, Arial, sans-serif" font-weight="900" font-size="112" letter-spacing="4">SWAYAM</text>
+  
+  <text x="320" y="256" text-anchor="middle" fill="#FFFFFF" font-family="&#39;Plus Jakarta Sans&#39;, Arial, sans-serif" font-weight="700" font-size="56" letter-spacing="8">CINEMATIC</text>
+  
+  <text x="320" y="322" text-anchor="middle" fill="#FFFFFF" font-family="&#39;Plus Jakarta Sans&#39;, Arial, sans-serif" font-weight="700" font-size="28" letter-spacing="4">VIDEOGRAPHY</text>
+</svg>
