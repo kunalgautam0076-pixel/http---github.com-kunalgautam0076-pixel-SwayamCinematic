@@ -1,7 +1,6 @@
-export function formatCurrency(amount = 0) {
-  return new Intl.NumberFormat('en-IN', {
+export const formatINR = (amount = 0) =>
+  new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
     maximumFractionDigits: 0,
-  }).format(amount);
-}
+  }).format(Number(amount));

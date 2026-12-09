@@ -1,3 +1,36 @@
-export default function BlurImage(props) {
-  return <img {...props} />;
+import { useState } from 'react';
+
+export default function BlurImage({
+  src,
+  alt,
+  className = '',
+  protectedMode = false,
+  ...props
+}) {
+  const [loaded, setLoaded] = useState(false);
+
+  return (
+    <div
+      className={`relative overflow-hidden bg-subtle-light dark:bg-subtle-dark ${
+        protectedMode ? 'proof-protected' : ''
+      }`}
+      onContextMenu={protectedMode ? (e) => e.preventDefault() : undefined}
+    >
+      {!loaded && (
+        <div className="absolute inset-0 animate-pulse bg-subtle-light dark:bg-subtle-dark" />
+      )}
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        draggable={!protectedMode}
+        onLoad={() => setLoaded(true)}
+        className={`w-full h-full object-cover transition-all duration-700 ${
+          loaded ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-105 blur-md'
+        } ${className}`}
+        {...props}
+      />
+    </div>
+  );
 }

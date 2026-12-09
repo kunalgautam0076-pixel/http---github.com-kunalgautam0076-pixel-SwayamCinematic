@@ -1,11 +1,48 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
+import api from '../api/axios';
 
-export const AuthContext = createContext(null);
+const AuthContext = createContext();
 
-export function AuthProvider({ children }) {
-  return <AuthContext.Provider value={null}>{children}</AuthContext.Provider>;
-}
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-export function useAuth() {
-  return useContext(AuthContext);
-}
+  useEffect(() => {
+    const fetchMe = async () => {
+      try {
+        const { data } = await api.get('/auth/me');
+        setUser(data.user);
+      } catch {
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchMe();
+  }, []);
+
+  const login = async (credentials) => {
+    const { data } = await api.post('/auth/login', credentials);
+    setUser(data.user);
+    return data.user;
+  };
+
+  const register = async (payload) => {
+    const { data } = await api.post('/auth/register', payload);
+    setUser(data.user);
+    return data.user;
+  };
+
+  const logout = async () => {
+    await api.post('/auth/logout');
+    setUser(null);
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, loading, login, register, logout, isAdmin: user?.role === 'admin' }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+export const useAuth = () => useContext(AuthContext);
