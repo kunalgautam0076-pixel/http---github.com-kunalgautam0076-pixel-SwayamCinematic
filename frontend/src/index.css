@@ -300,6 +300,15 @@ body.mobile-drawer-open [data-sticky-book] {
   pointer-events: none;
 }
 
+.mobile-drawer {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.mobile-drawer::-webkit-scrollbar {
+  display: none;
+}
+
 /* Proof Gallery Protection Utilities */
 .proof-protected {
   -webkit-user-select: none;

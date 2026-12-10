@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -42,15 +43,29 @@ export default function AdminDashboardPage() {
     const handleResize = () => {
       if (window.innerWidth >= 1024) setMobileNavOpen(false);
     };
+    const scrollY = window.scrollY;
+    const previousStyles = {
+      position: document.body.style.position,
+      top: document.body.style.top,
+      width: document.body.style.width,
+      overflow: document.body.style.overflow,
+    };
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.width = '100%';
     document.body.style.overflow = 'hidden';
     document.body.classList.add('mobile-drawer-open');
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('resize', handleResize);
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.position = previousStyles.position;
+      document.body.style.top = previousStyles.top;
+      document.body.style.width = previousStyles.width;
+      document.body.style.overflow = previousStyles.overflow;
       document.body.classList.remove('mobile-drawer-open');
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('resize', handleResize);
+      window.scrollTo({ top: scrollY, behavior: 'instant' });
     };
   }, [mobileNavOpen]);
 
@@ -124,9 +139,10 @@ export default function AdminDashboardPage() {
       </aside>
 
       {/* Mobile Admin Drawer */}
-      <AnimatePresence>
-        {mobileNavOpen && (
-          <>
+      {createPortal(
+        <AnimatePresence>
+          {mobileNavOpen && (
+            <>
             <motion.button
               type="button"
               aria-label="Close admin navigation"
@@ -197,9 +213,11 @@ export default function AdminDashboardPage() {
                 </button>
               </div>
             </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+            </>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
 
       {/* Main Content */}
       <main className="min-w-0 flex-1 p-5 sm:p-8 lg:p-10 max-w-7xl w-full mx-auto lg:overflow-x-hidden">

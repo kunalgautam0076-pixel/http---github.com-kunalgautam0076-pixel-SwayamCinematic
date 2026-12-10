@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import { createPortal } from 'react-dom';
 import { Menu, X, Sun, Moon, Lock, LayoutDashboard } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import BrandLogo from '../common/BrandLogo';
@@ -41,15 +42,29 @@ export default function Navbar() {
     const handleResize = () => {
       if (window.innerWidth >= 1024) setDrawerOpen(false);
     };
+    const scrollY = window.scrollY;
+    const previousStyles = {
+      position: document.body.style.position,
+      top: document.body.style.top,
+      width: document.body.style.width,
+      overflow: document.body.style.overflow,
+    };
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.width = '100%';
     document.body.style.overflow = 'hidden';
     document.body.classList.add('mobile-drawer-open');
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('resize', handleResize);
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.position = previousStyles.position;
+      document.body.style.top = previousStyles.top;
+      document.body.style.width = previousStyles.width;
+      document.body.style.overflow = previousStyles.overflow;
       document.body.classList.remove('mobile-drawer-open');
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('resize', handleResize);
+      window.scrollTo({ top: scrollY, behavior: 'instant' });
     };
   }, [drawerOpen]);
 
@@ -132,9 +147,10 @@ export default function Navbar() {
       </div>
 
       {/* Mobile Slide-Out Drawer */}
-      <AnimatePresence>
-        {drawerOpen && (
-          <>
+      {createPortal(
+        <AnimatePresence>
+          {drawerOpen && (
+            <>
             <motion.button
               type="button"
               initial={{ opacity: 0 }}
@@ -142,7 +158,7 @@ export default function Navbar() {
               exit={{ opacity: 0 }}
               onClick={() => setDrawerOpen(false)}
               aria-label="Close menu"
-              className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-[2px] lg:hidden"
+              className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-[1px] lg:hidden"
             />
             <motion.aside
               id="mobile-navigation"
@@ -153,10 +169,10 @@ export default function Navbar() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'tween', duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed inset-y-0 right-0 z-[70] h-[100dvh] w-[88vw] max-w-[340px] overflow-y-auto overscroll-contain bg-[#FAF9F6] dark:bg-[#0F0F0F] px-5 sm:px-6 py-5 flex flex-col justify-between border-l border-[#E5E1D8] dark:border-[#2B2B2B] shadow-[-18px_0_48px_rgba(0,0,0,.22)] lg:hidden"
+              className="mobile-drawer fixed inset-y-0 right-0 z-[70] h-[100dvh] w-[78vw] max-w-[360px] min-w-[280px] overflow-y-auto overscroll-contain bg-[#FAF9F6] dark:bg-[#0F0F0F] px-6 py-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col border-l border-[#E5E1D8] dark:border-[#2B2B2B] shadow-[-24px_0_64px_rgba(0,0,0,.28)] lg:hidden"
             >
-              <div>
-                <div className="h-14 mb-5 flex items-center justify-between border-b border-[#E5E1D8] dark:border-[#2B2B2B]">
+              <div className="flex-1">
+                <div className="h-16 mb-3 flex items-center justify-between border-b border-[#E5E1D8] dark:border-[#2B2B2B]">
                   <BrandLogo className="h-9 max-w-[180px]" />
                   <button
                     onClick={() => setDrawerOpen(false)}
@@ -166,17 +182,17 @@ export default function Navbar() {
                     <X className="w-5 h-5" />
                   </button>
                 </div>
-                <nav className="flex flex-col gap-2">
+                <nav className="flex flex-col">
                   {NAV_LINKS.map((link) => (
                     <NavLink
                       key={link.to}
                       to={link.to}
                       onClick={() => setDrawerOpen(false)}
                       className={({ isActive }) =>
-                        `min-h-[52px] px-2 flex items-center text-sm sm:text-base uppercase tracking-[0.18em] border-b border-[#E5E1D8]/70 dark:border-[#2B2B2B]/70 ${
+                        `min-h-[52px] px-1 flex items-center text-[14px] sm:text-[15px] uppercase tracking-[0.16em] border-b border-[#E5E1D8] dark:border-[#2B2B2B] ${
                           isActive
                             ? 'text-gold-600 dark:text-gold-400 font-semibold'
-                            : 'text-muted-light dark:text-muted-dark'
+                            : 'text-[#4A463F] dark:text-[#CFCBBF]'
                         }`
                       }
                     >
@@ -197,14 +213,16 @@ export default function Navbar() {
               <Link
                 to="/book"
                 onClick={() => setDrawerOpen(false)}
-                className="min-h-[48px] w-full flex items-center justify-center bg-ink-light text-canvas-light dark:bg-gold-500 dark:text-canvas-dark text-xs uppercase tracking-widest font-semibold"
+                className="mt-auto mb-2 min-h-[52px] w-full flex shrink-0 items-center justify-center bg-ink-light text-canvas-light dark:bg-gold-500 dark:text-canvas-dark text-xs uppercase tracking-[0.18em] font-semibold"
               >
                 Book a Session
               </Link>
             </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+            </>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </header>
   );
 }
