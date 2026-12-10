@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import MainLayout from './components/layout/MainLayout';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import HomePage from './pages/HomePage';
@@ -37,6 +38,26 @@ export default function App() {
           <Route path="/journal" element={<JournalPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="*"
+            element={
+              <div className="min-h-[60vh] max-w-2xl mx-auto px-4 py-24 text-center flex flex-col items-center justify-center">
+                <p className="text-xs uppercase tracking-[0.25em] text-gold-600 dark:text-gold-400 mb-3">
+                  404 / Page Not Found
+                </p>
+                <h1 className="text-4xl sm:text-6xl mb-5">This frame is out of range.</h1>
+                <p className="text-muted-light dark:text-muted-dark mb-8">
+                  The page may have moved, or the address may be incomplete.
+                </p>
+                <Link
+                  to="/"
+                  className="premium-button min-h-[48px] px-6 bg-ink-light text-canvas-light dark:bg-gold-500 dark:text-canvas-dark text-xs uppercase tracking-[0.2em] font-semibold flex items-center gap-2"
+                >
+                  <ArrowLeft className="w-4 h-4" /> Return Home
+                </Link>
+              </div>
+            }
+          />
         </Route>
 
         <Route

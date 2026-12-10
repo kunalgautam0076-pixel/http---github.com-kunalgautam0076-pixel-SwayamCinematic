@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Menu, X, Sun, Moon, Lock, LayoutDashboard } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -17,12 +17,37 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const { isAdmin } = useAuth();
 
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 16);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!drawerOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setDrawerOpen(false);
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [drawerOpen]);
+
   return (
-    <header className="sticky top-0 z-50 bg-canvas-light/90 dark:bg-canvas-dark/90 backdrop-blur-md border-b border-border-light dark:border-border-dark">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+    <header className={`sticky top-0 z-50 backdrop-blur-md border-b transition-all duration-300 ${
+      scrolled
+        ? 'h-[68px] bg-canvas-light/95 dark:bg-canvas-dark/95 border-border-light dark:border-border-dark shadow-[0_8px_30px_rgba(0,0,0,.06)]'
+        : 'h-20 bg-canvas-light/80 dark:bg-canvas-dark/80 border-transparent'
+    }`}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between">
         <Link to="/" className="flex items-center gap-3 focus:outline-none">
           <BrandLogo className="h-11 sm:h-12 w-auto rounded-xs" />
         </Link>

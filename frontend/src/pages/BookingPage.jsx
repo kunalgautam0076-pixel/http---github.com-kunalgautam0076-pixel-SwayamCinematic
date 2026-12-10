@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Calendar, CreditCard, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
@@ -179,6 +180,14 @@ export default function BookingPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start">
         <div className="lg:col-span-2 bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark p-6 sm:p-8 rounded-xs">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={step}
+              initial={{ opacity: 0, x: 18, filter: 'blur(5px)' }}
+              animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, x: -18, filter: 'blur(5px)' }}
+              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+            >
           {/* STEP 1: Service & Add-ons */}
           {step === 1 && (
             <div className="space-y-6">
@@ -399,6 +408,8 @@ export default function BookingPage() {
               </div>
             </div>
           )}
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         {/* Side-by-side Booking Summary */}

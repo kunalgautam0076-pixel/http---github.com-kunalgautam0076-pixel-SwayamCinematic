@@ -151,6 +151,7 @@ code {
     font-family: var(--font-sans);
     background-color: var(--color-canvas-light);
     color: var(--color-ink-light);
+    scroll-behavior: smooth;
   }
 
   html.dark {
@@ -162,6 +163,86 @@ code {
     font-family: var(--font-serif);
     letter-spacing: -0.015em;
   }
+
+  ::selection {
+    background: rgba(198, 168, 124, 0.35);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold-500);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+body {
+  position: relative;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.018;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+}
+
+.hero-vignette {
+  background:
+    radial-gradient(circle at 72% 38%, transparent 0 22%, rgba(0, 0, 0, 0.14) 58%, rgba(0, 0, 0, 0.42) 100%);
+}
+
+.premium-button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 300ms ease, background-color 300ms ease, border-color 300ms ease;
+}
+
+.premium-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: translateX(-102%) skewX(-18deg);
+  background: rgba(212, 185, 142, 0.26);
+  transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.premium-button:hover {
+  transform: translateY(-2px);
+}
+
+.premium-button:hover::after {
+  transform: translateX(102%) skewX(-18deg);
+}
+
+.luxury-card {
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 450ms ease;
+}
+
+.luxury-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 24px 60px rgba(22, 22, 22, 0.10);
+}
+
+.dark .luxury-card:hover {
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
 }
 
 /* Proof Gallery Protection Utilities */

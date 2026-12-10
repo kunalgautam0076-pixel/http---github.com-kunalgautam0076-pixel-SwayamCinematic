@@ -5,6 +5,7 @@ import { AnimatePresence } from 'framer-motion';
 import api from '../api/axios';
 import BlurImage from '../components/common/BlurImage';
 import LightboxModal from '../components/portfolio/LightboxModal';
+import Reveal from '../components/common/Reveal';
 
 const CATEGORIES = ['All', 'Weddings', 'Portraits', 'Editorial', 'Commercial', 'Events'];
 
@@ -85,21 +86,26 @@ export default function PortfolioPage() {
       {/* Responsive Masonry Grid */}
       <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-5 space-y-5">
         {items.map((item, idx) => (
-          <div
+          <Reveal
             key={item._id}
-            onClick={() => setLightboxIdx(idx)}
-            className="break-inside-avoid group cursor-pointer overflow-hidden"
+            delay={(idx % 4) * 0.06}
+            className="break-inside-avoid"
           >
-            <BlurImage
-              src={item.thumbnailUrl || item.imageUrl}
-              alt={item.title}
-              className="group-hover:scale-105"
-            />
-            <div className="pt-2.5 flex justify-between items-center text-xs">
-              <span className="font-medium truncate">{item.title}</span>
-              <span className="text-muted-light dark:text-muted-dark">{item.category}</span>
+            <div
+              onClick={() => setLightboxIdx(idx)}
+              className="group cursor-pointer overflow-hidden"
+            >
+              <BlurImage
+                src={item.thumbnailUrl || item.imageUrl}
+                alt={item.title}
+                className="group-hover:scale-105"
+              />
+              <div className="pt-2.5 flex justify-between items-center text-xs">
+                <span className="font-medium truncate">{item.title}</span>
+                <span className="text-muted-light dark:text-muted-dark">{item.category}</span>
+              </div>
             </div>
-          </div>
+          </Reveal>
         ))}
       </div>
 

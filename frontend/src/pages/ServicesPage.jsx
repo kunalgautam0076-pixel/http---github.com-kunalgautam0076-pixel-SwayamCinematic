@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, ChevronDown, Sparkles, ArrowRight } from 'lucide-react';
+import Reveal from '../components/common/Reveal';
 import api from '../api/axios';
 import { AVAILABLE_ADDONS, useBookingCart } from '../context/BookingCartContext';
 import { formatINR } from '../utils/formatCurrency';
@@ -80,13 +81,14 @@ export default function ServicesPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
-          {packages.map((pkg) => {
+          {packages.map((pkg, index) => {
             const isSelected = selectedPackage?._id === pkg._id;
             return (
+              <Reveal key={pkg._id} delay={index * 0.1} className="h-full">
               <div
                 key={pkg._id}
                 onClick={() => setSelectedPackage(pkg)}
-                className={`relative flex flex-col justify-between p-8 border rounded-xs cursor-pointer transition-all ${
+                className={`luxury-card relative h-full flex flex-col justify-between p-8 border rounded-xs cursor-pointer transition-all ${
                   pkg.popular
                     ? 'border-gold-500 bg-surface-light dark:bg-surface-dark shadow-lg'
                     : isSelected
@@ -137,6 +139,7 @@ export default function ServicesPage() {
                   Select & Book <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
+              </Reveal>
             );
           })}
         </div>
