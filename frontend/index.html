@@ -16,6 +16,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FAF9F6" />
     <title>Swayam Cinematic | Luxury Wedding Photography & Cinematography</title>
     <meta
       name="description"
@@ -33,8 +34,21 @@
       rel="stylesheet"
     />
 
-    <!-- Razorpay Checkout SDK -->
-    <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+    <script>
+      (() => {
+        try {
+          const savedTheme = localStorage.getItem('swayam-theme');
+          const theme = savedTheme === 'light' || savedTheme === 'dark'
+            ? savedTheme
+            : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.style.colorScheme = theme;
+          const themeColor = document.querySelector('meta[name="theme-color"]');
+          if (themeColor) themeColor.setAttribute('content', theme === 'dark' ? '#0F0F0F' : '#FAF9F6');
+        } catch {}
+      })();
+    </script>
+
   </head>
   <body class="bg-canvas-light text-ink-light dark:bg-canvas-dark dark:text-ink-dark antialiased selection:bg-gold-500/25">
     <div id="root"></div>

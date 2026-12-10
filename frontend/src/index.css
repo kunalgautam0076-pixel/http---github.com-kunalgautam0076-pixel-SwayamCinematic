@@ -151,12 +151,14 @@ code {
     font-family: var(--font-sans);
     background-color: var(--color-canvas-light);
     color: var(--color-ink-light);
+    color-scheme: light;
     scroll-behavior: smooth;
   }
 
   html.dark {
     background-color: var(--color-canvas-dark);
     color: var(--color-ink-dark);
+    color-scheme: dark;
   }
 
   h1, h2, h3, h4 {
@@ -188,6 +190,54 @@ code {
 
 body {
   position: relative;
+  min-width: 320px;
+  background-color: var(--color-canvas-light);
+  color: var(--color-ink-light);
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+.dark body {
+  background-color: var(--color-canvas-dark);
+  color: var(--color-ink-dark);
+}
+
+input,
+textarea,
+select {
+  color: inherit;
+  background-color: transparent;
+  caret-color: var(--color-gold-500);
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-muted-light);
+  opacity: 0.75;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: var(--color-muted-dark);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--color-gold-500) !important;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(198, 168, 124, 0.12);
+}
+
+button,
+[role="button"],
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled),
+[role="button"] {
+  cursor: pointer;
 }
 
 body::before {

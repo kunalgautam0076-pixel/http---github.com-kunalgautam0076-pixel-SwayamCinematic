@@ -17,6 +17,28 @@ const TIME_SLOTS = [
   'Full Day',
 ];
 
+const loadRazorpay = () => new Promise((resolve, reject) => {
+  if (window.Razorpay) {
+    resolve(window.Razorpay);
+    return;
+  }
+
+  const existing = document.querySelector('script[data-razorpay-sdk]');
+  if (existing) {
+    existing.addEventListener('load', () => resolve(window.Razorpay), { once: true });
+    existing.addEventListener('error', () => reject(new Error('Razorpay checkout failed to load')), { once: true });
+    return;
+  }
+
+  const script = document.createElement('script');
+  script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+  script.async = true;
+  script.dataset.razorpaySdk = 'true';
+  script.onload = () => resolve(window.Razorpay);
+  script.onerror = () => reject(new Error('Razorpay checkout failed to load'));
+  document.head.appendChild(script);
+});
+
 const clientSchema = z.object({
   clientName: z.string().min(2, 'Full name is required'),
   clientEmail: z.string().email('Valid email is required'),
@@ -35,6 +57,7 @@ export default function BookingPage() {
   const [clientDetails, setClientDetails] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState(null);
+  const [pendingBooking, setPendingBooking] = useState(null);
 
   const {
     selectedPackage,
@@ -77,29 +100,46 @@ export default function BookingPage() {
   };
 
   const handleConfirmAndPay = async () => {
-    if (!selectedPackage || !eventDate || !clientDetails) return;
+    if (!selectedPackage) {
+      toast.error('Please select a package before continuing.');
+      setStep(1);
+      return;
+    }
+    if (!eventDate) {
+      toast.error('Please select a date and time.');
+      setStep(2);
+      return;
+    }
+    if (!clientDetails) {
+      toast.error('Please complete your client details.');
+      setStep(3);
+      return;
+    }
     setSubmitting(true);
     try {
-      const { data: bookingRes } = await api.post('/bookings', {
-        packageId: selectedPackage._id,
-        packageName: selectedPackage.name,
-        category,
-        addons: selectedAddons.map(({ name, price }) => ({ name, price })),
-        eventDate,
-        timeSlot,
-        ...clientDetails,
-      });
+      let booking = pendingBooking;
+      if (!booking) {
+        const { data: bookingRes } = await api.post('/bookings', {
+          packageId: selectedPackage._id,
+          packageName: selectedPackage.name,
+          category,
+          addons: selectedAddons.map(({ name, price }) => ({ name, price })),
+          eventDate,
+          timeSlot,
+          ...clientDetails,
+        });
+        booking = bookingRes.booking;
+        setPendingBooking(booking);
+      }
 
-      const booking = bookingRes.booking;
-
-      // Attempt Razorpay checkout if SDK & key are available
-      if (window.Razorpay && import.meta.env.VITE_RAZORPAY_KEY_ID) {
+      try {
+        const Razorpay = await loadRazorpay();
         const { data: orderRes } = await api.post('/payments/create-order', {
           bookingId: booking._id,
         });
 
-        const rzp = new window.Razorpay({
-          key: orderRes.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID,
+        const rzp = new Razorpay({
+          key: orderRes.keyId,
           amount: orderRes.order.amount,
           currency: 'INR',
           name: 'Swayam Cinematic',
@@ -111,22 +151,45 @@ export default function BookingPage() {
             contact: booking.clientPhone,
           },
           theme: { color: '#C6A87C' },
+          retry: { enabled: true, max_count: 2 },
           handler: async (response) => {
-            const { data: verifyRes } = await api.post('/payments/verify', {
-              bookingId: booking._id,
-              ...response,
-            });
-            setConfirmedBooking(verifyRes.booking);
-            resetCart();
-            toast.success('Deposit paid & booking confirmed!');
+            try {
+              setSubmitting(true);
+              const { data: verifyRes } = await api.post('/payments/verify', {
+                bookingId: booking._id,
+                ...response,
+              });
+              setConfirmedBooking(verifyRes.booking);
+              setPendingBooking(null);
+              resetCart();
+              toast.success('Deposit paid and booking confirmed!');
+            } catch (verifyError) {
+              toast.error(verifyError.response?.data?.message || 'Payment verification failed.');
+            } finally {
+              setSubmitting(false);
+            }
+          },
+          modal: {
+            ondismiss: () => {
+              setSubmitting(false);
+              toast('Payment not completed. Your booking date is still available.', {
+                icon: 'i',
+              });
+            },
           },
         });
+
+        rzp.on('payment.failed', (response) => {
+          setSubmitting(false);
+          toast.error(
+            response?.error?.description ||
+            'Payment failed. Please try again or use another payment method.'
+          );
+        });
+
         rzp.open();
-      } else {
-        // Fallback when Razorpay keys are not yet configured in local dev
-        setConfirmedBooking(booking);
-        resetCart();
-        toast.success('Booking reserved! Studio will follow up with payment link.');
+      } catch (paymentError) {
+        toast.error(paymentError.response?.data?.message || paymentError.message || 'Unable to start payment.');
       }
     } catch (err) {
       toast.error(err.response?.data?.message || 'Unable to complete booking.');

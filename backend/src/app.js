@@ -9,6 +9,8 @@ import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 
 const app = express();
 
+app.set('trust proxy', process.env.NODE_ENV === 'production' ? 1 : 'loopback');
+
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(
   cors({

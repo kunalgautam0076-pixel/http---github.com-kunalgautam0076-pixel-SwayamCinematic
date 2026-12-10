@@ -76,6 +76,8 @@ export default function Navbar() {
           <button
             onClick={toggleTheme}
             aria-label="Toggle color theme"
+            aria-pressed={theme === 'dark'}
+            title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-subtle-light dark:hover:bg-subtle-dark transition-colors"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4 text-gold-400" /> : <Moon className="w-4 h-4" />}
@@ -108,6 +110,8 @@ export default function Navbar() {
           <button
             onClick={() => setDrawerOpen(true)}
             aria-label="Open menu"
+            aria-expanded={drawerOpen}
+            aria-controls="mobile-navigation"
             className="lg:hidden w-11 h-11 flex items-center justify-center"
           >
             <Menu className="w-6 h-6" />
@@ -124,14 +128,15 @@ export default function Navbar() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setDrawerOpen(false)}
-              className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs lg:hidden"
+              className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm lg:hidden"
             />
             <motion.aside
+              id="mobile-navigation"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'tween', duration: 0.28 }}
-              className="fixed top-0 right-0 bottom-0 z-50 w-72 bg-canvas-light dark:bg-canvas-dark p-6 flex flex-col justify-between border-l border-border-light dark:border-border-dark lg:hidden"
+              className="fixed top-0 right-0 bottom-0 z-[70] w-[82vw] max-w-80 bg-canvas-light dark:bg-canvas-dark p-6 flex flex-col justify-between border-l border-border-light dark:border-border-dark lg:hidden"
             >
               <div>
                 <div className="flex items-center justify-between mb-8">
