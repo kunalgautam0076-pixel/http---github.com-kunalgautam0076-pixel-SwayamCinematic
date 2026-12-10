@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X, Sun, Moon, Lock, LayoutDashboard } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import BrandLogo from '../common/BrandLogo';
@@ -18,8 +18,13 @@ const NAV_LINKS = [
 export default function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const { pathname } = useLocation();
   const { theme, toggleTheme } = useTheme();
   const { isAdmin } = useAuth();
+
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 16);
@@ -33,18 +38,25 @@ export default function Navbar() {
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') setDrawerOpen(false);
     };
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) setDrawerOpen(false);
+    };
     document.body.style.overflow = 'hidden';
+    document.body.classList.add('mobile-drawer-open');
     window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleResize);
     return () => {
       document.body.style.overflow = '';
+      document.body.classList.remove('mobile-drawer-open');
       window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleResize);
     };
   }, [drawerOpen]);
 
   return (
-    <header className={`sticky top-0 z-50 backdrop-blur-md border-b transition-all duration-300 ${
+    <header className={`sticky top-0 z-50 min-h-[64px] backdrop-blur-md border-b transition-all duration-300 ${
       scrolled
-        ? 'h-[68px] bg-canvas-light/95 dark:bg-canvas-dark/95 border-border-light dark:border-border-dark shadow-[0_8px_30px_rgba(0,0,0,.06)]'
+        ? 'h-[68px] sm:h-[68px] bg-canvas-light/95 dark:bg-canvas-dark/95 border-border-light dark:border-border-dark shadow-[0_8px_30px_rgba(0,0,0,.06)]'
         : 'h-20 bg-canvas-light/80 dark:bg-canvas-dark/80 border-transparent'
     }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between">
@@ -123,28 +135,33 @@ export default function Navbar() {
       <AnimatePresence>
         {drawerOpen && (
           <>
-            <motion.div
+            <motion.button
+              type="button"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setDrawerOpen(false)}
-              className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm lg:hidden"
+              aria-label="Close menu"
+              className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-[2px] lg:hidden"
             />
             <motion.aside
               id="mobile-navigation"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Mobile navigation"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ type: 'tween', duration: 0.28 }}
-              className="fixed top-0 right-0 bottom-0 z-[70] w-[82vw] max-w-80 bg-canvas-light dark:bg-canvas-dark p-6 flex flex-col justify-between border-l border-border-light dark:border-border-dark lg:hidden"
+              transition={{ type: 'tween', duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed inset-y-0 right-0 z-[70] h-[100dvh] w-[88vw] max-w-[340px] overflow-y-auto overscroll-contain bg-[#FAF9F6] dark:bg-[#0F0F0F] px-5 sm:px-6 py-5 flex flex-col justify-between border-l border-[#E5E1D8] dark:border-[#2B2B2B] shadow-[-18px_0_48px_rgba(0,0,0,.22)] lg:hidden"
             >
               <div>
-                <div className="flex items-center justify-between mb-8">
-                  <BrandLogo className="h-9" />
+                <div className="h-14 mb-5 flex items-center justify-between border-b border-[#E5E1D8] dark:border-[#2B2B2B]">
+                  <BrandLogo className="h-9 max-w-[180px]" />
                   <button
                     onClick={() => setDrawerOpen(false)}
                     aria-label="Close menu"
-                    className="w-11 h-11 flex items-center justify-center"
+                    className="w-11 h-11 flex items-center justify-center rounded-full border border-[#E5E1D8] dark:border-[#2B2B2B] bg-[#FFFFFF] dark:bg-[#171717]"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -155,7 +172,13 @@ export default function Navbar() {
                       key={link.to}
                       to={link.to}
                       onClick={() => setDrawerOpen(false)}
-                      className="min-h-[44px] flex items-center text-sm uppercase tracking-[0.18em] border-b border-border-light/60 dark:border-border-dark/60"
+                      className={({ isActive }) =>
+                        `min-h-[52px] px-2 flex items-center text-sm sm:text-base uppercase tracking-[0.18em] border-b border-[#E5E1D8]/70 dark:border-[#2B2B2B]/70 ${
+                          isActive
+                            ? 'text-gold-600 dark:text-gold-400 font-semibold'
+                            : 'text-muted-light dark:text-muted-dark'
+                        }`
+                      }
                     >
                       {link.label}
                     </NavLink>

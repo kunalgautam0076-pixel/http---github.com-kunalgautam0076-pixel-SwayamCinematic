@@ -6,7 +6,10 @@ export default function StickyBookBar() {
   if (pathname.startsWith('/book') || pathname.startsWith('/admin')) return null;
 
   return (
-    <div className="fixed bottom-0 inset-x-0 z-40 sm:hidden bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur-md border-t border-border-light dark:border-border-dark px-4 py-3 flex items-center justify-between gap-3">
+    <div
+      data-sticky-book
+      className="fixed bottom-0 inset-x-0 z-40 sm:hidden bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur-md border-t border-border-light dark:border-border-dark px-4 py-3 flex items-center justify-between gap-3"
+    >
       <div>
         <p className="text-xs uppercase tracking-widest text-muted-light dark:text-muted-dark">
           2026 / 2027 Dates Open

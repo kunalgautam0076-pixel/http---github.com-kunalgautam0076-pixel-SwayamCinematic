@@ -39,11 +39,18 @@ export default function AdminDashboardPage() {
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') setMobileNavOpen(false);
     };
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) setMobileNavOpen(false);
+    };
     document.body.style.overflow = 'hidden';
+    document.body.classList.add('mobile-drawer-open');
     window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleResize);
     return () => {
       document.body.style.overflow = '';
+      document.body.classList.remove('mobile-drawer-open');
       window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleResize);
     };
   }, [mobileNavOpen]);
 
@@ -75,7 +82,7 @@ export default function AdminDashboardPage() {
       </header>
 
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-72 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-surface-light dark:bg-surface-dark border-r border-border-light dark:border-border-dark p-5 flex-col justify-between">
+      <aside className="hidden lg:flex lg:w-72 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto bg-surface-light dark:bg-surface-dark border-r border-border-light dark:border-border-dark p-5 flex-col justify-between">
         <div>
           <div className="mb-8">
             <BrandLogo className="h-10 rounded-xs" />
@@ -127,15 +134,18 @@ export default function AdminDashboardPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileNavOpen(false)}
-              className="lg:hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm"
+              className="lg:hidden fixed inset-0 z-[60] bg-black/70 backdrop-blur-[2px]"
             />
             <motion.aside
               id="admin-mobile-navigation"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Admin navigation"
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'tween', duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:hidden fixed inset-y-0 left-0 z-[70] w-[82vw] max-w-80 bg-canvas-light dark:bg-canvas-dark border-r border-border-light dark:border-border-dark p-5 flex flex-col justify-between"
+              className="lg:hidden fixed inset-y-0 left-0 z-[70] h-[100dvh] w-[88vw] max-w-[340px] overflow-y-auto overscroll-contain bg-[#FAF9F6] dark:bg-[#0F0F0F] border-r border-[#E5E1D8] dark:border-[#2B2B2B] p-5 flex flex-col justify-between shadow-[18px_0_48px_rgba(0,0,0,.22)]"
             >
               <div>
                 <div className="h-11 mb-8 flex items-center justify-between">
@@ -192,7 +202,7 @@ export default function AdminDashboardPage() {
       </AnimatePresence>
 
       {/* Main Content */}
-      <main className="flex-1 p-5 sm:p-8 lg:p-10 max-w-7xl w-full mx-auto">
+      <main className="min-w-0 flex-1 p-5 sm:p-8 lg:p-10 max-w-7xl w-full mx-auto lg:overflow-x-hidden">
         <div className="mb-8">
           <p className="text-xs uppercase tracking-[0.25em] text-gold-600 dark:text-gold-400">
             Swayam Cinematic Admin

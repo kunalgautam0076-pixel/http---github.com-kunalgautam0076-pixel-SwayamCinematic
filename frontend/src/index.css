@@ -295,6 +295,11 @@ body::before {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
 }
 
+body.mobile-drawer-open [data-sticky-book] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* Proof Gallery Protection Utilities */
 .proof-protected {
   -webkit-user-select: none;
