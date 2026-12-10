@@ -10,7 +10,10 @@ import {
 } from '../utils/generateTokens.js';
 
 export const register = asyncHandler(async (req, res) => {
-  const { name, email, phone, password } = req.body;
+  const name = req.body.name?.trim();
+  const email = req.body.email?.trim().toLowerCase();
+  const { phone, password } = req.body;
+
   if (!name || !email || !password) {
     throw new AppError('Name, email, and password are required.', 400);
   }
@@ -32,11 +35,19 @@ export const register = asyncHandler(async (req, res) => {
 });
 
 export const login = asyncHandler(async (req, res) => {
-  const { email, password } = req.body;
+  const email = req.body.email?.trim().toLowerCase();
+  const password = req.body.password;
+
+  console.log('LOGIN ATTEMPT:', { email, passwordLength: password?.length });
+
   if (!email || !password) throw new AppError('Email and password are required.', 400);
 
   const user = await User.findOne({ email }).select('+password');
-  if (!user || !(await user.comparePassword(password))) {
+  const isMatch = user ? await user.comparePassword(password) : false;
+
+  console.log('USER FOUND:', !!user, '| PASSWORD MATCH:', isMatch);
+
+  if (!user || !isMatch) {
     throw new AppError('Invalid email or password.', 401);
   }
 
