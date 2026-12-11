@@ -30,6 +30,11 @@ export default function BlurImage({
         decoding="async"
         draggable={!protectedMode}
         onLoad={() => setLoaded(true)}
+        onError={(event) => {
+          if (!event.currentTarget.src.endsWith('/og-cover.jpg')) {
+            event.currentTarget.src = '/og-cover.jpg';
+          }
+        }}
         className={`block h-full w-full object-cover transition-all duration-700 ${
           loaded ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-105 blur-md'
         } ${className}`}

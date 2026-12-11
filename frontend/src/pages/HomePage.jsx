@@ -8,22 +8,22 @@ import Reveal from '../components/common/Reveal';
 
 const HERO_SLIDES = [
   {
-    image: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1920&q=85',
+    image: '/hero-wedding.jpg',
     subtitle: 'Weddings & Cinematography',
     title: 'Timeless Stories, Told in Light.',
   },
   {
-    image: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1920&q=85',
+    image: '/hero-events.jpg',
     subtitle: 'Editorial & Luxury Events',
     title: 'Every Frame Crafted Like Cinema.',
   },
 ];
 
 const CATEGORIES = [
-  { name: 'Weddings', img: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80' },
-  { name: 'Portraits', img: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80' },
-  { name: 'Commercial', img: 'https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=800&q=80' },
-  { name: 'Events', img: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=800&q=80' },
+  { name: 'Weddings', img: '/hero-wedding.jpg' },
+  { name: 'Portraits', img: '/category-portraits.jpg' },
+  { name: 'Commercial', img: '/category-commercial.jpg' },
+  { name: 'Events', img: '/hero-events.jpg' },
 ];
 
 export default function HomePage() {
@@ -165,7 +165,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           <Reveal className="aspect-[4/5] overflow-hidden rounded-xs">
             <BlurImage
-              src="https://images.unsplash.com/photo-1554048612-b6a482bc67e5?auto=format&fit=crop&w=1000&q=80"
+              src="/about-studio.jpg"
               alt="Swayam Cinematic Lead Photographer"
             />
           </Reveal>

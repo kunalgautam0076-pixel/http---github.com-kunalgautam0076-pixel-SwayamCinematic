@@ -28,7 +28,7 @@ export default function AboutPage() {
         </div>
         <div className="aspect-[4/5] rounded-xs overflow-hidden">
           <BlurImage
-            src="https://images.unsplash.com/photo-1554048612-b6a482bc67e5?auto=format&fit=crop&w=1000&q=85"
+            src="/about-studio.jpg"
             alt="Swayam Cinematic Studio"
           />
         </div>
