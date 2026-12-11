@@ -1,40 +1,17 @@
 export default function BrandLogo({ className = 'h-10 w-auto' }) {
   return (
-    <svg
-      className={`${className} shrink-0 select-none`}
-      viewBox="0 0 240 64"
+    <div
+      className={`${className} flex shrink-0 flex-col justify-center leading-none`}
       role="img"
       aria-label="Swayam Cinematic"
     >
-      <text
-        x="2"
-        y="31"
-        className="fill-ink-light dark:fill-ink-dark"
-        fontFamily="Georgia, 'Times New Roman', serif"
-        fontSize="27"
-        letterSpacing="2.5"
-      >
+      <span className="font-serif text-[20px] leading-[18px] tracking-[0.22em] text-ink-light dark:text-ink-dark">
         SWAYAM
-      </text>
-      <line
-        x1="3"
-        y1="43"
-        x2="38"
-        y2="43"
-        className="stroke-gold-600 dark:stroke-gold-400"
-        strokeWidth="2"
-      />
-      <text
-        x="48"
-        y="48"
-        className="fill-gold-600 dark:fill-gold-400"
-        fontFamily="Arial, sans-serif"
-        fontSize="10"
-        fontWeight="700"
-        letterSpacing="3.2"
-      >
+      </span>
+      <span className="mt-1 flex items-center gap-2 text-[8px] font-bold leading-[8px] tracking-[0.34em] text-gold-600 dark:text-gold-400">
+        <span className="h-px w-7 bg-gold-600 dark:bg-gold-400" />
         CINEMATIC
-      </text>
-    </svg>
+      </span>
+    </div>
   );
 }
