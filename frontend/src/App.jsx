@@ -4,9 +4,9 @@ import { ArrowLeft } from 'lucide-react';
 import MainLayout from './components/layout/MainLayout';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import HomePage from './pages/HomePage';
-import PortfolioPage from './pages/PortfolioPage';
 
 // Phase 4 & Phase 5 Pages (lazy-loaded)
+const PortfolioPage = lazy(() => import('./pages/PortfolioPage'));
 const ServicesPage = lazy(() => import('./pages/ServicesPage'));
 const BookingPage = lazy(() => import('./pages/BookingPage'));
 const ClientPortalPage = lazy(() => import('./pages/ClientPortalPage'));

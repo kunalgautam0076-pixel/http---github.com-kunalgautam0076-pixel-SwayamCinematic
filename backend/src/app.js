@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
+import compression from 'compression';
 import apiRoutes from './routes/index.js';
 import { apiLimiter } from './middleware/rateLimitMiddleware.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
@@ -11,6 +12,7 @@ const app = express();
 
 app.set('trust proxy', process.env.NODE_ENV === 'production' ? 1 : 'loopback');
 
+app.use(compression());
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(
   cors({

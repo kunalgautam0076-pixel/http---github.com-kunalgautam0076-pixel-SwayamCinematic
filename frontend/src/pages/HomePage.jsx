@@ -62,6 +62,9 @@ export default function HomePage() {
             key={currentSlide.image}
             src={currentSlide.image}
             alt={currentSlide.title}
+            fetchPriority={slideIdx === 0 ? 'high' : 'auto'}
+            loading={slideIdx === 0 ? 'eager' : 'lazy'}
+            decoding="async"
             initial={{ opacity: 0, scale: 1.1, filter: 'saturate(.75) blur(4px)' }}
             animate={{ opacity: 0.72, scale: 1, filter: 'saturate(.92) blur(0px)' }}
             exit={{ opacity: 0, scale: 1.03 }}

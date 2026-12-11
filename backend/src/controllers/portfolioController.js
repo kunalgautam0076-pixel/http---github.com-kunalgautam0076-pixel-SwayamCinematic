@@ -26,10 +26,12 @@ export const getPortfolio = asyncHandler(async (req, res) => {
     PortfolioItem.find(query)
       .sort({ displayOrder: 1, createdAt: -1 })
       .skip(skip)
-      .limit(Number(limit)),
+      .limit(Number(limit))
+      .lean(),
     PortfolioItem.countDocuments(query),
   ]);
 
+  res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
   res.json({
     success: true,
     items,

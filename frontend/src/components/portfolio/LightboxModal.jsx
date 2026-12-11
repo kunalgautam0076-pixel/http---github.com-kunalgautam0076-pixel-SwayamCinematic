@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut, Camera } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { optimizeCloudinaryUrl } from '../../utils/cloudinaryUrl';
 
 export default function LightboxModal({ items, currentIndex, onClose, onNavigate }) {
   const [zoomed, setZoomed] = useState(false);
@@ -83,7 +84,7 @@ export default function LightboxModal({ items, currentIndex, onClose, onNavigate
         </button>
 
         <img
-          src={item.imageUrl}
+          src={optimizeCloudinaryUrl(item.imageUrl, 1600)}
           alt={item.title}
           onClick={() => setZoomed((z) => !z)}
           className={`max-h-[78vh] max-w-full object-contain transition-transform duration-300 cursor-zoom-in ${

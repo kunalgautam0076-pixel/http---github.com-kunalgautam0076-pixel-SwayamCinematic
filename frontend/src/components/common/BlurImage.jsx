@@ -1,10 +1,13 @@
 import { useState } from 'react';
+import { optimizeCloudinaryUrl } from '../../utils/cloudinaryUrl';
 
 export default function BlurImage({
   src,
   alt,
   className = '',
   protectedMode = false,
+  width = 900,
+  eager = false,
   ...props
 }) {
   const [loaded, setLoaded] = useState(false);
@@ -20,9 +23,10 @@ export default function BlurImage({
         <div className="absolute inset-0 animate-pulse bg-subtle-light dark:bg-subtle-dark" />
       )}
       <img
-        src={src}
+        src={optimizeCloudinaryUrl(src, width)}
         alt={alt}
-        loading="lazy"
+        loading={eager ? 'eager' : 'lazy'}
+        fetchPriority={eager ? 'high' : 'auto'}
         decoding="async"
         draggable={!protectedMode}
         onLoad={() => setLoaded(true)}
