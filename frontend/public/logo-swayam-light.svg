@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 76" role="img" aria-label="Swayam Cinematic">
+  <g fill="#161616">
+    <text x="4" y="38" font-family="Georgia, 'Times New Roman', serif" font-size="38" letter-spacing="5">SWAYAM</text>
+  </g>
+  <g fill="#A9895B">
+    <rect x="5" y="50" width="42" height="2"/>
+    <text x="58" y="58" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="5">CINEMATIC</text>
+  </g>
+</svg>
