@@ -95,11 +95,13 @@ export default function PortfolioPage() {
               onClick={() => setLightboxIdx(idx)}
               className="group cursor-pointer overflow-hidden"
             >
-              <BlurImage
-                src={item.thumbnailUrl || item.imageUrl}
-                alt={item.title}
-                className="group-hover:scale-105"
-              />
+              <div className="aspect-[4/5] w-full overflow-hidden">
+                <BlurImage
+                  src={item.thumbnailUrl || item.imageUrl}
+                  alt={item.title}
+                  className="group-hover:scale-105"
+                />
+              </div>
               <div className="pt-2.5 flex justify-between items-center text-xs">
                 <span className="font-medium truncate">{item.title}</span>
                 <span className="text-muted-light dark:text-muted-dark">{item.category}</span>

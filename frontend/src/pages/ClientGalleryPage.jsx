@@ -146,7 +146,7 @@ export default function ClientGalleryPage() {
             key={photo._id}
             className="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-xs overflow-hidden"
           >
-            <div className="aspect-[4/3]">
+            <div className="aspect-[4/3] w-full overflow-hidden">
               <BlurImage
                 src={photo.displayUrl}
                 alt={photo.filename}

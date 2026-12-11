@@ -11,7 +11,7 @@ export default function BlurImage({
 
   return (
     <div
-      className={`relative overflow-hidden bg-subtle-light dark:bg-subtle-dark ${
+      className={`relative block h-full w-full min-h-0 overflow-hidden bg-subtle-light dark:bg-subtle-dark ${
         protectedMode ? 'proof-protected' : ''
       }`}
       onContextMenu={protectedMode ? (e) => e.preventDefault() : undefined}
@@ -26,7 +26,7 @@ export default function BlurImage({
         decoding="async"
         draggable={!protectedMode}
         onLoad={() => setLoaded(true)}
-        className={`w-full h-full object-cover transition-all duration-700 ${
+        className={`block h-full w-full object-cover transition-all duration-700 ${
           loaded ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-105 blur-md'
         } ${className}`}
         {...props}
