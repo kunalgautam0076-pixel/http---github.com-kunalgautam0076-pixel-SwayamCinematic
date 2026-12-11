@@ -19,14 +19,15 @@ app.use(
     origin(origin, callback) {
       const allowedOrigins = [
         'http://localhost:5173',
+        'http://127.0.0.1:5173',
         'https://swayam-cinematic.vercel.app',
         ...(process.env.CLIENT_URL || '')
           .split(',')
-          .map((url) => url.trim())
+          .map((url) => url.trim().replace(/\/+$/, ''))
           .filter(Boolean),
       ];
 
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin || allowedOrigins.includes(origin.replace(/\/+$/, ''))) {
         callback(null, true);
         return;
       }

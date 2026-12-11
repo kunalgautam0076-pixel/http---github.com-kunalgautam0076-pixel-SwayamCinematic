@@ -96,5 +96,5 @@ export const logout = asyncHandler(async (req, res) => {
 });
 
 export const getMe = asyncHandler(async (req, res) => {
-  res.json({ success: true, user: req.user });
+  res.json({ success: true, user: req.user || null });
 });
