@@ -27,7 +27,11 @@ app.use(
           .filter(Boolean),
       ];
 
-      if (!origin || allowedOrigins.includes(origin.replace(/\/+$/, ''))) {
+      const normalizedOrigin = origin?.replace(/\/+$/, '');
+      const isVercelOrigin =
+        /^https:\/\/([a-z0-9-]+\.)*vercel\.app$/i.test(normalizedOrigin || '');
+
+      if (!origin || allowedOrigins.includes(normalizedOrigin) || isVercelOrigin) {
         callback(null, true);
         return;
       }
