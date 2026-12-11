@@ -30,8 +30,10 @@ app.use(
       const normalizedOrigin = origin?.replace(/\/+$/, '');
       const isVercelOrigin =
         /^https:\/\/([a-z0-9-]+\.)*vercel\.app$/i.test(normalizedOrigin || '');
+      const isNetlifyOrigin =
+        /^https:\/\/([a-z0-9-]+\.)*netlify\.app$/i.test(normalizedOrigin || '');
 
-      if (!origin || allowedOrigins.includes(normalizedOrigin) || isVercelOrigin) {
+      if (!origin || allowedOrigins.includes(normalizedOrigin) || isVercelOrigin || isNetlifyOrigin) {
         callback(null, true);
         return;
       }

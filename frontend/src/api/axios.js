@@ -1,11 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL:
-    import.meta.env.VITE_API_URL ||
-    (typeof window !== 'undefined' && !['localhost', '127.0.0.1'].includes(window.location.hostname)
-      ? 'https://http-github-com-kunalgautam0076-pixel.onrender.com/api'
-      : '/api'),
+  baseURL: import.meta.env.VITE_API_URL || '/api',
   withCredentials: true,
   headers: { 'Content-Type': 'application/json' },
 });
