@@ -38,14 +38,10 @@ export const login = asyncHandler(async (req, res) => {
   const email = req.body.email?.trim().toLowerCase();
   const password = req.body.password;
 
-  console.log('LOGIN ATTEMPT:', { email, passwordLength: password?.length });
-
   if (!email || !password) throw new AppError('Email and password are required.', 400);
 
   const user = await User.findOne({ email }).select('+password');
   const isMatch = user ? await user.comparePassword(password) : false;
-
-  console.log('USER FOUND:', !!user, '| PASSWORD MATCH:', isMatch);
 
   if (!user || !isMatch) {
     throw new AppError('Invalid email or password.', 401);

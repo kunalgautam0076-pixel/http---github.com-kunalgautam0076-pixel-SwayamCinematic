@@ -15,10 +15,14 @@ app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(
   cors({
     origin(origin, callback) {
-      const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
-        .split(',')
-        .map((url) => url.trim())
-        .filter(Boolean);
+      const allowedOrigins = [
+        'http://localhost:5173',
+        'https://swayam-cinematic.vercel.app',
+        ...(process.env.CLIENT_URL || '')
+          .split(',')
+          .map((url) => url.trim())
+          .filter(Boolean),
+      ];
 
       if (!origin || allowedOrigins.includes(origin)) {
         callback(null, true);
