@@ -43,29 +43,22 @@ export default function AdminDashboardPage() {
     const handleResize = () => {
       if (window.innerWidth >= 1024) setMobileNavOpen(false);
     };
-    const scrollY = window.scrollY;
     const previousStyles = {
-      position: document.body.style.position,
-      top: document.body.style.top,
-      width: document.body.style.width,
       overflow: document.body.style.overflow,
+      paddingRight: document.body.style.paddingRight,
     };
-    document.body.style.position = 'fixed';
-    document.body.style.top = `-${scrollY}px`;
-    document.body.style.width = '100%';
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    if (scrollbarWidth > 0) document.body.style.paddingRight = `${scrollbarWidth}px`;
     document.body.style.overflow = 'hidden';
     document.body.classList.add('mobile-drawer-open');
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('resize', handleResize);
     return () => {
-      document.body.style.position = previousStyles.position;
-      document.body.style.top = previousStyles.top;
-      document.body.style.width = previousStyles.width;
       document.body.style.overflow = previousStyles.overflow;
+      document.body.style.paddingRight = previousStyles.paddingRight;
       document.body.classList.remove('mobile-drawer-open');
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('resize', handleResize);
-      window.scrollTo({ top: scrollY, behavior: 'instant' });
     };
   }, [mobileNavOpen]);
 

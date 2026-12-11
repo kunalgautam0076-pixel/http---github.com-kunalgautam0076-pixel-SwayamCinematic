@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { createPortal } from 'react-dom';
-import { Menu, X, Sun, Moon, Lock, LayoutDashboard } from 'lucide-react';
+import { Menu, X, Sun, Moon, Lock, LayoutDashboard, UserRound, LogOut } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import BrandLogo from '../common/BrandLogo';
 import { useTheme } from '../../context/ThemeContext';
@@ -19,9 +19,11 @@ const NAV_LINKS = [
 export default function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const menuButtonRef = useRef(null);
+  const drawerRef = useRef(null);
   const { pathname } = useLocation();
   const { theme, toggleTheme } = useTheme();
-  const { isAdmin } = useAuth();
+  const { user, isAdmin, logout } = useAuth();
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -38,35 +40,55 @@ export default function Navbar() {
     if (!drawerOpen) return undefined;
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') setDrawerOpen(false);
+      if (event.key === 'Tab' && drawerRef.current) {
+        const focusable = Array.from(
+          drawerRef.current.querySelectorAll('a[href], button:not([disabled])')
+        ).filter((element) => !element.hasAttribute('aria-hidden'));
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     const handleResize = () => {
       if (window.innerWidth >= 1024) setDrawerOpen(false);
     };
-    const scrollY = window.scrollY;
     const previousStyles = {
-      position: document.body.style.position,
-      top: document.body.style.top,
-      width: document.body.style.width,
       overflow: document.body.style.overflow,
+      paddingRight: document.body.style.paddingRight,
     };
-    document.body.style.position = 'fixed';
-    document.body.style.top = `-${scrollY}px`;
-    document.body.style.width = '100%';
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    if (scrollbarWidth > 0) document.body.style.paddingRight = `${scrollbarWidth}px`;
     document.body.style.overflow = 'hidden';
     document.body.classList.add('mobile-drawer-open');
+    requestAnimationFrame(() => {
+      drawerRef.current?.querySelector('button[aria-label="Close menu"]')?.focus();
+    });
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('resize', handleResize);
     return () => {
-      document.body.style.position = previousStyles.position;
-      document.body.style.top = previousStyles.top;
-      document.body.style.width = previousStyles.width;
       document.body.style.overflow = previousStyles.overflow;
+      document.body.style.paddingRight = previousStyles.paddingRight;
       document.body.classList.remove('mobile-drawer-open');
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('resize', handleResize);
-      window.scrollTo({ top: scrollY, behavior: 'instant' });
+      menuButtonRef.current?.focus();
     };
   }, [drawerOpen]);
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } finally {
+      setDrawerOpen(false);
+    }
+  };
 
   return (
     <header className={`sticky top-0 z-50 min-h-[64px] backdrop-blur-md border-b transition-all duration-300 ${
@@ -135,6 +157,7 @@ export default function Navbar() {
           </Link>
 
           <button
+            ref={menuButtonRef}
             onClick={() => setDrawerOpen(true)}
             aria-label="Open menu"
             aria-expanded={drawerOpen}
@@ -161,6 +184,7 @@ export default function Navbar() {
               className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-[1px] lg:hidden"
             />
             <motion.aside
+              ref={drawerRef}
               id="mobile-navigation"
               role="dialog"
               aria-modal="true"
@@ -210,13 +234,42 @@ export default function Navbar() {
                   )}
                 </nav>
               </div>
-              <Link
-                to="/book"
-                onClick={() => setDrawerOpen(false)}
-                className="mt-auto mb-2 min-h-[52px] w-full flex shrink-0 items-center justify-center bg-ink-light text-canvas-light dark:bg-gold-500 dark:text-canvas-dark text-xs uppercase tracking-[0.18em] font-semibold"
-              >
-                Book a Session
-              </Link>
+              <div className="mt-auto space-y-2">
+                {user ? (
+                  <>
+                    <Link
+                      to={isAdmin ? '/admin' : '/client-portal'}
+                      onClick={() => setDrawerOpen(false)}
+                      className="min-h-[48px] w-full flex items-center justify-center gap-2 border border-border-light dark:border-border-dark text-xs uppercase tracking-[0.18em]"
+                    >
+                      {isAdmin ? <LayoutDashboard className="w-4 h-4" /> : <UserRound className="w-4 h-4" />}
+                      {isAdmin ? 'Admin Dashboard' : 'My Portal'}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="min-h-[48px] w-full flex items-center justify-center gap-2 text-xs uppercase tracking-[0.18em] text-red-500"
+                    >
+                      <LogOut className="w-4 h-4" /> Sign Out
+                    </button>
+                  </>
+                ) : (
+                  <Link
+                    to="/login"
+                    onClick={() => setDrawerOpen(false)}
+                    className="min-h-[48px] w-full flex items-center justify-center gap-2 border border-border-light dark:border-border-dark text-xs uppercase tracking-[0.18em]"
+                  >
+                    <Lock className="w-4 h-4" /> Sign In
+                  </Link>
+                )}
+                <Link
+                  to="/book"
+                  onClick={() => setDrawerOpen(false)}
+                  className="min-h-[52px] w-full flex shrink-0 items-center justify-center bg-ink-light text-canvas-light dark:bg-gold-500 dark:text-canvas-dark text-xs uppercase tracking-[0.18em] font-semibold"
+                >
+                  Book a Session
+                </Link>
+              </div>
             </motion.aside>
             </>
           )}
